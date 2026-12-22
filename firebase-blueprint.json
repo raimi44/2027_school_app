@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "Staff": {
+      "title": "Staff",
+      "description": "User profile for teachers and admins",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "description": "admin or teacher" },
+        "assignedSections": { "type": "array", "items": { "type": "string" } },
+        "assignedSubjects": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["name", "email", "role"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student record",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "classId": { "type": "string" },
+        "section": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["name", "classId", "section"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "School subject",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "section": { "type": "string" }
+      },
+      "required": ["name", "code", "section"]
+    },
+    "Class": {
+      "title": "Class",
+      "description": "Academic class level",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "section": { "type": "string" }
+      },
+      "required": ["name", "section"]
+    },
+    "Result": {
+      "title": "Result",
+      "description": "Student grade record for a subject",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "classId": { "type": "string" },
+        "term": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "ca1": { "type": "number" },
+        "ca2": { "type": "number" },
+        "exam": { "type": "number" },
+        "total": { "type": "number" },
+        "grade": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["studentId", "subjectId", "classId", "term", "sessionId"]
+    }
+  },
+  "firestore": {
+    "/staff/{staffId}": {
+      "schema": "Staff",
+      "description": "Authorized staff list"
+    },
+    "/students/{studentId}": {
+      "schema": "Student",
+      "description": "Student registry"
+    },
+    "/subjects/{subjectId}": {
+      "schema": "Subject",
+      "description": "Academic subjects"
+    },
+    "/classes/{classId}": {
+      "schema": "Class",
+      "description": "Class levels"
+    },
+    "/results/{resultId}": {
+      "schema": "Result",
+      "description": "Student results per term/subject"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Catch-all deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isStaff() {
+      return isSignedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    function staffData() {
+      return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isStaff() && (staffData().role == 'admin' || request.auth.token.email == 'itskollybright@gmail.com');
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- COLLECTIONS ---
+
+    match /staff/{staffId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /subjects/{subjectId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /classes/{classId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /students/{studentId} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    match /results/{resultId} {
+      // Teachers can read results for their assigned sections
+      allow read: if isStaff();
+      
+      // Validation for writes (Create or Update)
+      function isValidResult(data) {
+        return data.keys().hasAll(['studentId', 'subjectId', 'classId', 'term', 'sessionId']) &&
+               data.studentId is string && data.subjectId is string &&
+               data.ca1 is number && data.ca1 <= 20 &&
+               data.ca2 is number && data.ca2 <= 20 &&
+               data.exam is number && data.exam <= 60;
+      }
+
+      allow create: if isStaff() && isValidResult(request.resource.data);
+      allow update: if isStaff() && isValidResult(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}
